@@ -33,7 +33,7 @@ function App() {
   const canvasRef = useRef(null);
   const allDone = poses.every(p => p.mine && p.theirs);
 
-  const params= URLSearchParams(windows.location.search);
+  const params= new URLSearchParams(window.location.search);
   const [roomId, setRoomId ] = useState(params.get('room'));
   const [risFriend,setIsFriend ] = useState(params.get('side') === 'friend');
   const [ shareLink, setShareLink] = useState();
