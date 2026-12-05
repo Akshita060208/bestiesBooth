@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { supabase } from './supabase';
@@ -31,7 +31,6 @@ const emptyPoses = () =>
     mine: null,
     theirs: null
   }));
-
 function App() {
   const params = new URLSearchParams(window.location.search);
 
@@ -69,6 +68,26 @@ function App() {
   const allDone = poses.every(
     (p) => p.mine && p.theirs
   );
+
+    // Music player
+  const songRef = useRef(null);
+
+  const playSong = async (e) => {
+    e.preventDefault();
+
+    const song = songRef.current;
+
+    if (!song) return;
+
+    try {
+      song.pause();
+      song.currentTime = 36;
+
+      await song.play();
+    } catch (error) {
+      console.error('Music playback failed:', error);
+    }
+  };
 
   // Update a particular photo in the strip.
   function updatePose(index, side, value) {
@@ -887,29 +906,35 @@ function App() {
         <span>EVEN WHEN YOU'RE MILES APART.</span>
       </footer>
 
+       <audio
+  ref={songRef}
+  src="/music/bestie-song.mp3"
+  preload="auto"
+  onTimeUpdate={(e) => {
+    const audio = e.currentTarget;
+
+    // Loop only the selected section: 00:36–00:52
+    if (audio.currentTime >= 52) {
+      audio.currentTime = 36;
+      audio.play();
+    }
+  }}
+/>
       {musicOpen && (
-        <div className="music-pop">
-          <button className="close" onClick={() => setMusicOpen(false)}>
-            ×
-          </button>
+  <div className="music-pop">
+    <button className="close" onClick={() => setMusicOpen(false)}>
+      ×
+    </button>
 
-          <span className="eyebrow">THE PHOTOBOOTH SOUNDTRACK</span>
-          <h3>Last Christmas</h3>
-          <p>Wham! · your chosen soundtrack</p>
+    <span className="eyebrow">THE PHOTOBOOTH SOUNDTRACK</span>
+    <h3>Last Christmas</h3>
+    <p>Wham! · your chosen soundtrack</p>
 
-          <a
-            href="https://open.spotify.com/search/Last%20Christmas%20Wham"
-            target="_blank"
-            rel="noreferrer"
-          >
-            OPEN IN SPOTIFY ↗
-          </a>
-
-          <small>
-            Music opens in your music app.
-          </small>
-        </div>
-      )}
+    <a href="#play-song" onClick={playSong}>
+      ♫ PLAY OUR SONG
+    </a>
+  </div>
+)}
 
       <canvas ref={canvasRef} className="hidden-canvas" />
 
